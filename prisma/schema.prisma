@@ -1,0 +1,74 @@
+// Esquema de datos de MiCV.
+// En desarrollo se usa SQLite; para producción basta con cambiar el provider
+// a "postgresql" (y el adaptador en src/lib/db.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  resumes      Resume[]
+  photos       Photo[]
+  documents    Document[]
+}
+
+model Resume {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  /// Contenido del CV (JSON serializado: datos personales y secciones)
+  data      String
+  /// Configuración visual (JSON serializado: plantilla, colores, fuentes...)
+  settings  String
+  isPublic  Boolean  @default(false)
+  slug      String?  @unique
+  /// Documentos anexos (certificados, constancias...): JSON con sus IDs, en orden
+  attachmentIds      String  @default("[]")
+  /// Si se añaden los anexos tras el CV al descargar el PDF
+  includeAttachments Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// Certificados, constancias y otros documentos del usuario que se pueden anexar al CV
+model Document {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  fileName  String
+  /// application/pdf, image/jpeg o image/png (comprobado por sus bytes)
+  mime      String
+  size      Int
+  pages     Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}

@@ -1,0 +1,35 @@
+import {
+  BadgeCheck,
+  BookOpen,
+  BriefcaseBusiness,
+  Compass,
+  Contact,
+  FolderKanban,
+  GraduationCap,
+  HeartHandshake,
+  Languages,
+  LayoutList,
+  Newspaper,
+  Sparkles,
+  Trophy,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import type { SectionType } from "@/resume/types";
+
+export const SECTION_ICONS: Record<SectionType, LucideIcon> = {
+  summary: UserRound,
+  experience: BriefcaseBusiness,
+  education: GraduationCap,
+  skills: Sparkles,
+  languages: Languages,
+  projects: FolderKanban,
+  certifications: BadgeCheck,
+  courses: BookOpen,
+  awards: Trophy,
+  volunteer: HeartHandshake,
+  publications: Newspaper,
+  interests: Compass,
+  references: Contact,
+  custom: LayoutList,
+};
